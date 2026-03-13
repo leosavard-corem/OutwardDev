@@ -1,0 +1,1016 @@
+[
+    {
+        "id": "cede0ce08a3b58c3",
+        "type": "ui_slider",
+        "z": "21f57af6950b45a8",
+        "name": "Speed",
+        "label": "Motor Speed (PWM)",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "set_speed",
+        "topicType": "str",
+        "min": 0,
+        "max": "255",
+        "step": "1",
+        "x": 1150,
+        "y": 840,
+        "wires": [
+            [
+                "0edbf6f3944717c3"
+            ]
+        ]
+    },
+    {
+        "id": "b060a364f084c229",
+        "type": "ui_button",
+        "z": "21f57af6950b45a8",
+        "name": "Forward",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 4,
+        "width": 2,
+        "height": 1,
+        "passthru": false,
+        "label": "FORWARD",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#1d9e1d",
+        "icon": "",
+        "payload": "forward",
+        "payloadType": "str",
+        "topic": "set_direction",
+        "topicType": "str",
+        "x": 1340,
+        "y": 720,
+        "wires": [
+            [
+                "df38030842f63aec"
+            ]
+        ]
+    },
+    {
+        "id": "c950f576a524a6ee",
+        "type": "ui_button",
+        "z": "21f57af6950b45a8",
+        "name": "Reverse",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 6,
+        "width": 2,
+        "height": 1,
+        "passthru": false,
+        "label": "REVERSE",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#1565c0",
+        "icon": "",
+        "payload": "reverse",
+        "payloadType": "str",
+        "topic": "set_direction",
+        "topicType": "str",
+        "x": 1340,
+        "y": 760,
+        "wires": [
+            [
+                "df38030842f63aec"
+            ]
+        ]
+    },
+    {
+        "id": "ed3107d0833d61a0",
+        "type": "ui_button",
+        "z": "21f57af6950b45a8",
+        "name": "Stop",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 8,
+        "width": 2,
+        "height": 1,
+        "passthru": false,
+        "label": "STOP",
+        "tooltip": "",
+        "color": "white",
+        "bgcolor": "red",
+        "icon": "",
+        "payload": "stop",
+        "payloadType": "str",
+        "topic": "set_direction",
+        "topicType": "str",
+        "x": 1330,
+        "y": 800,
+        "wires": [
+            [
+                "df38030842f63aec"
+            ]
+        ]
+    },
+    {
+        "id": "7ed62d3f1103b3ea",
+        "type": "ui_slider",
+        "z": "21f57af6950b45a8",
+        "name": "Heartbeat",
+        "label": "Heartbeat (ms)",
+        "tooltip": "",
+        "group": "0d71e1a08c9b042f",
+        "order": 13,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "set_heartbeat",
+        "topicType": "str",
+        "min": "250",
+        "max": "30000",
+        "step": "250",
+        "className": "",
+        "x": 1340,
+        "y": 840,
+        "wires": [
+            [
+                "df38030842f63aec"
+            ]
+        ]
+    },
+    {
+        "id": "df38030842f63aec",
+        "type": "function",
+        "z": "21f57af6950b45a8",
+        "name": "Format JSON Command",
+        "func": "// Store min/max in Node-RED local flow memory\nif (msg.topic === \"set_min_pwm\") { flow.set(\"min_pwm\", parseInt(msg.payload)); return null; }\nif (msg.topic === \"set_max_pwm\") { flow.set(\"max_pwm\", parseInt(msg.payload)); return null; }\n\nvar command = {};\n\n// Store remaining values into local flow and build the command payload\nif (msg.topic === \"set_speed\") {\n    command.speed = parseInt(msg.payload);\n    flow.set(\"speed\", command.speed);\n}\nelse if (msg.topic === \"set_direction\") {\n    command.direction = msg.payload;\n    flow.set(\"direction\", command.direction);\n}\nelse if (msg.topic === \"set_heartbeat\") {\n    command.heartbeat_ms = parseInt(msg.payload);\n    flow.set(\"heartbeat_ms\", command.heartbeat_ms);\n}\nelse if (msg.topic === \"set_ramp_enable\") {\n    command.ramp_enabled = msg.payload;\n    flow.set(\"ramp_enabled\", command.ramp_enabled);\n}\nelse if (msg.topic === \"set_ramp_delay\") {\n    command.ramp_delay = parseInt(msg.payload);\n    flow.set(\"ramp_delay\", command.ramp_delay);\n}\nelse {\n    return null;\n}\n\nmsg.payload = command;\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1630,
+        "y": 800,
+        "wires": [
+            [
+                "1dd9e6b2dd525e0a"
+            ]
+        ]
+    },
+    {
+        "id": "1dd9e6b2dd525e0a",
+        "type": "mqtt out",
+        "z": "21f57af6950b45a8",
+        "name": "Send Command",
+        "topic": "leTopicDeLeo/deuxiemeProjet/commands",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ec675b43c6b4699f",
+        "x": 1880,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "d4c099c83ca1f316",
+        "type": "mqtt in",
+        "z": "21f57af6950b45a8",
+        "name": "State",
+        "topic": "leTopicDeLeo/deuxiemeProjet/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "ec675b43c6b4699f",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 150,
+        "y": 440,
+        "wires": [
+            [
+                "8d7593fc7cc89791",
+                "0f6d302dda2d9cb1",
+                "2628a3b7a22beeb2"
+            ]
+        ]
+    },
+    {
+        "id": "a3de8cbdee8a8434",
+        "type": "ui_gauge",
+        "z": "21f57af6950b45a8",
+        "name": "Live PWM Gauge",
+        "group": "1ececaaa9908e5d3",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Current Motor Speed",
+        "label": "PWM",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "255",
+        "colors": [
+            "#b0bec5",
+            "#ffa726",
+            "#ef5350"
+        ],
+        "x": 670,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "331435b99ccff56d",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Uptime",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 620,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "b96d9a67ba610ae9",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Total Reconnects",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 650,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "ee8bf8b3aecc7382",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Failed Connections",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 650,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "ba8a276ec3bb8c48",
+        "type": "ui_switch",
+        "z": "21f57af6950b45a8",
+        "name": "",
+        "label": "Ramp On/Off",
+        "tooltip": "",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 10,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "set_ramp_enable",
+        "topicType": "str",
+        "style": "",
+        "onvalue": true,
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": false,
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 1350,
+        "y": 880,
+        "wires": [
+            [
+                "df38030842f63aec"
+            ]
+        ]
+    },
+    {
+        "id": "f25bf4416752556d",
+        "type": "ui_slider",
+        "z": "21f57af6950b45a8",
+        "name": "",
+        "label": "Soft Ramp rate",
+        "tooltip": "",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 12,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "all",
+        "topic": "set_ramp_delay",
+        "topicType": "str",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "className": "",
+        "x": 1360,
+        "y": 920,
+        "wires": [
+            [
+                "df38030842f63aec"
+            ]
+        ]
+    },
+    {
+        "id": "0f6d302dda2d9cb1",
+        "type": "function",
+        "z": "21f57af6950b45a8",
+        "name": "Parse Diagnostics",
+        "func": "if (typeof msg.payload === \"string\") {\n    try { msg.payload = JSON.parse(msg.payload); } catch(e) { return null; }\n}\n\nif (msg.payload.status === \"offline\") {\n    return [null, null, null, null, null, null, null, null, { payload: \"🔴  OFFLINE\" }];\n}\n\nvar msgs = [null, null, null, null, null, null, null, null, { payload: \"🟢  ONLINE\" }];\n\nfunction formatTime(seconds) {\n    var d = Math.floor(seconds / 86400);\n    var h = Math.floor((seconds % 86400) / 3600);\n    var m = Math.floor((seconds % 3600) / 60);\n    var s = Math.floor(seconds % 60);\n    return d + \"d \" + h + \"h \" + m + \"m \" + s + \"s\";\n}\n\nif (msg.payload.hasOwnProperty(\"uptime\")) msgs[0] = { payload: formatTime(msg.payload.uptime) };\nif (msg.payload.hasOwnProperty(\"reconnects\")) msgs[1] = { payload: msg.payload.reconnects };\nif (msg.payload.hasOwnProperty(\"failed\")) msgs[2] = { payload: msg.payload.failed };\nif (msg.payload.hasOwnProperty(\"free_ram\")) msgs[3] = { payload: (msg.payload.free_ram / 1024).toFixed(1) + \" KB\" };\nif (msg.payload.hasOwnProperty(\"rssi\")) msgs[4] = { payload: msg.payload.rssi };\n\nif (msg.payload.hasOwnProperty(\"min_pwm\")) flow.set(\"min_pwm\", msg.payload.min_pwm);\nif (msg.payload.hasOwnProperty(\"max_pwm\")) flow.set(\"max_pwm\", msg.payload.max_pwm);\n\nif (msg.payload.hasOwnProperty(\"ramp_enabled\")) msgs[5] = { payload: msg.payload.ramp_enabled ? \"ON\" : \"OFF\" };\nif (msg.payload.hasOwnProperty(\"ramp_delay\")) msgs[6] = { payload: msg.payload.ramp_delay + \" ms/step\" };\nif (msg.payload.hasOwnProperty(\"heartbeat_ms\")) msgs[7] = { payload: msg.payload.heartbeat_ms + \" ms\" };\n\nreturn msgs;",
+        "outputs": 9,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 740,
+        "wires": [
+            [
+                "331435b99ccff56d"
+            ],
+            [
+                "b96d9a67ba610ae9"
+            ],
+            [
+                "ee8bf8b3aecc7382"
+            ],
+            [
+                "a9c1b508e6ae5302"
+            ],
+            [
+                "c12c7fbe3c75a5c4"
+            ],
+            [
+                "80f7b00e04b7a23d"
+            ],
+            [
+                "34680ef58bea0628"
+            ],
+            [
+                "9377c248be6dcd19"
+            ],
+            [
+                "c723bbeeab1d2a67",
+                "3d110a0a896cf6f3"
+            ]
+        ]
+    },
+    {
+        "id": "a9c1b508e6ae5302",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 14,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Free RAM",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 630,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "8d7593fc7cc89791",
+        "type": "function",
+        "z": "21f57af6950b45a8",
+        "name": "Parse Telemetry",
+        "func": "if (typeof msg.payload === \"string\") {\n    try { msg.payload = JSON.parse(msg.payload); } catch(e) { return null; }\n}\nif (msg.payload.status === \"offline\") return null;\n\nvar msgs = [null, null, null, null, null, null];\n\nif (msg.payload.hasOwnProperty(\"pwm\")) {\n    msgs[0] = { payload: msg.payload.pwm };\n}\nif (msg.payload.hasOwnProperty(\"direction\")) {\n    msgs[1] = { payload: msg.payload.direction.toUpperCase() };\n}\nif (msg.payload.hasOwnProperty(\"speed\")) {\n    msgs[2] = { payload: msg.payload.speed };\n}\nif (msg.payload.hasOwnProperty(\"min_pwm\") || msg.payload.hasOwnProperty(\"max_pwm\")) {\n    let min = msg.payload.hasOwnProperty(\"min_pwm\") ? msg.payload.min_pwm : flow.get(\"min_pwm\");\n    let max = msg.payload.hasOwnProperty(\"max_pwm\") ? msg.payload.max_pwm : flow.get(\"max_pwm\");\n    msgs[3] = { ui_control: { min: min || 0, max: max || 255 } };\n}\nif (msg.payload.hasOwnProperty(\"min_pwm\")) msgs[4] = { payload: msg.payload.min_pwm };\nif (msg.payload.hasOwnProperty(\"max_pwm\")) msgs[5] = { payload: msg.payload.max_pwm };\n\nreturn msgs;",
+        "outputs": 6,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 300,
+        "wires": [
+            [],
+            [
+                "931cb3fb19c604b0",
+                "b51acccce51bd145"
+            ],
+            [
+                "a3de8cbdee8a8434",
+                "007e112d6a78d1a7"
+            ],
+            [
+                "a3de8cbdee8a8434"
+            ],
+            [
+                "964855ccb68da9bc"
+            ],
+            [
+                "9e5c4a8bb1259992"
+            ]
+        ]
+    },
+    {
+        "id": "931cb3fb19c604b0",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "1ececaaa9908e5d3",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Current Direction",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 670,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "0edbf6f3944717c3",
+        "type": "function",
+        "z": "21f57af6950b45a8",
+        "name": "Map & Format Command",
+        "func": "let min = flow.get(\"min_pwm\") || 0;\nlet max = flow.get(\"max_pwm\") || 255;\n\nlet msgMQTT = null;\nlet msgMinSlider = null;\nlet msgMaxSlider = null;\nlet msgSpeedSlider = null;\n\nif (msg.topic === \"set_min_pwm\") {\n    let newVal = parseInt(msg.payload);\n    \n    // Logic: Min cannot be >= Max. \n    // If user tries to go too high, clamp it to Max - 1\n    if (newVal >= max) {\n        newVal = max - 1;\n    }\n    \n    min = newVal;\n    flow.set(\"min_pwm\", min);\n    \n    // Update the Max selector to ensure its floor is always Min + 1\n    msgMaxSlider = { ui_control: { min: min + 1, max: 255 } };\n    \n    // Update the Speed slider so it stays within the new live range\n    msgSpeedSlider = { ui_control: { min: min, max: max } };\n    \n    // Force the Min selector to the clamped value if necessary\n    msgMinSlider = { payload: min, ui_control: { min: 0, max: max - 1 } };\n    \n    msgMQTT = { payload: { min_pwm: min } }; \n}\n\nelse if (msg.topic === \"set_max_pwm\") {\n    let newVal = parseInt(msg.payload);\n    \n    // Logic: Max cannot be <= Min.\n    // If user tries to go too low, clamp it to Min + 1\n    if (newVal <= min) {\n        newVal = min + 1;\n    }\n    \n    max = newVal;\n    flow.set(\"max_pwm\", max);\n    \n    // Update the Min selector to ensure its ceiling is always Max - 1\n    msgMinSlider = { ui_control: { min: 0, max: max - 1 } };\n    \n    // Update the Speed slider so it stays within the new live range\n    msgSpeedSlider = { ui_control: { min: min, max: max } };\n    \n    // Force the Max selector to the clamped value if necessary\n    msgMaxSlider = { payload: max, ui_control: { min: min + 1, max: 255 } };\n    \n    msgMQTT = { payload: { max_pwm: max } };\n}\n\nelse {\n    // Handling for other topics (speed, direction, etc.)\n    var command = {};\n    if (msg.topic === \"set_speed\") command.speed = parseInt(msg.payload);\n    else if (msg.topic === \"set_direction\") command.direction = msg.payload;\n    else if (msg.topic === \"set_heartbeat\") command.heartbeat_ms = parseInt(msg.payload);\n    else if (msg.topic === \"set_ramp_enable\") command.ramp_enabled = msg.payload;\n    else if (msg.topic === \"set_ramp_delay\") command.ramp_delay = parseInt(msg.payload);\n    else return null;\n    \n    msgMQTT = { payload: command };\n}\n\n// Wire outputs: \n// [1: MQTT Out, 2: Min PWM Numeric, 3: Max PWM Numeric, 4: Speed Slider]\nreturn [msgMQTT, msgMinSlider, msgMaxSlider, msgSpeedSlider];",
+        "outputs": 4,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1150,
+        "y": 580,
+        "wires": [
+            [
+                "1dd9e6b2dd525e0a"
+            ],
+            [
+                "9e840b6112f11b42"
+            ],
+            [
+                "50d4a59c5a6add68"
+            ],
+            [
+                "cede0ce08a3b58c3"
+            ]
+        ]
+    },
+    {
+        "id": "50d4a59c5a6add68",
+        "type": "ui_numeric",
+        "z": "21f57af6950b45a8",
+        "name": "",
+        "label": "Max PWM Limit",
+        "tooltip": "",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 15,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": true,
+        "topic": "set_max_pwm",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": "255",
+        "max": "1",
+        "step": 1,
+        "className": "",
+        "x": 1160,
+        "y": 660,
+        "wires": [
+            [
+                "0edbf6f3944717c3"
+            ]
+        ]
+    },
+    {
+        "id": "9e840b6112f11b42",
+        "type": "ui_numeric",
+        "z": "21f57af6950b45a8",
+        "name": "Min PWM (Deadzone)",
+        "label": "Min PWM (Deadzone)",
+        "tooltip": "",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 17,
+        "width": 0,
+        "height": 0,
+        "wrap": false,
+        "passthru": true,
+        "topic": "set_min_pwm",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "254",
+        "step": 1,
+        "className": "",
+        "x": 1160,
+        "y": 500,
+        "wires": [
+            [
+                "0edbf6f3944717c3"
+            ]
+        ]
+    },
+    {
+        "id": "c12c7fbe3c75a5c4",
+        "type": "ui_gauge",
+        "z": "21f57af6950b45a8",
+        "name": "WiFi Strength",
+        "group": "0d71e1a08c9b042f",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "WiFi Strength",
+        "label": "dBm",
+        "format": "{{value}} dBm",
+        "min": -100,
+        "max": -30,
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#00b500"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 640,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "c723bbeeab1d2a67",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "Connection Status",
+        "label": "Connection",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 650,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "80f7b00e04b7a23d",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 15,
+        "width": 0,
+        "height": 0,
+        "name": "Ramp Enabled",
+        "label": "Ramp Enabled",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 640,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "34680ef58bea0628",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 16,
+        "width": 0,
+        "height": 0,
+        "name": "Ramp Delay",
+        "label": "Ramp Delay",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 630,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "9377c248be6dcd19",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 17,
+        "width": 0,
+        "height": 0,
+        "name": "Heartbeat Interval",
+        "label": "Heartbeat Interval",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 650,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "2628a3b7a22beeb2",
+        "type": "function",
+        "z": "21f57af6950b45a8",
+        "name": "Split JSON State",
+        "func": "if (typeof msg.payload === \"string\") {\n    try { msg.payload = JSON.parse(msg.payload); } catch(e) { return null; }\n}\nif (msg.payload.status === \"offline\") return null;\n\nvar msgs = [null, null, null, null, null];\n\nif (msg.payload.hasOwnProperty(\"uptime\")) msgs[0] = { payload: msg.payload.uptime };\nif (msg.payload.hasOwnProperty(\"rssi\")) msgs[1] = { payload: msg.payload.rssi };\nif (msg.payload.hasOwnProperty(\"reconnects\")) msgs[2] = { payload: msg.payload.reconnects };\nif (msg.payload.hasOwnProperty(\"conn_fails\")) msgs[3] = { payload: msg.payload.conn_fails };\nif (msg.payload.hasOwnProperty(\"pub_fails\")) msgs[4] = { payload: msg.payload.pub_fails };\n\nreturn msgs;",
+        "outputs": 5,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 500,
+        "wires": [
+            [],
+            [],
+            [],
+            [],
+            [
+                "17cbd4e6eb54fb62"
+            ]
+        ]
+    },
+    {
+        "id": "17cbd4e6eb54fb62",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "0d71e1a08c9b042f",
+        "order": 10,
+        "width": 0,
+        "height": 0,
+        "name": "Publish Failures",
+        "label": "Publish Failures",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 640,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "964855ccb68da9bc",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 18,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "min PWM ESP32 remembers",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 700,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "9e5c4a8bb1259992",
+        "type": "ui_text",
+        "z": "21f57af6950b45a8",
+        "group": "bf9fc52bf1d9cd13",
+        "order": 16,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "max PWM ESP32 remembers",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 710,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "007e112d6a78d1a7",
+        "type": "smooth",
+        "z": "21f57af6950b45a8",
+        "name": "",
+        "property": "payload",
+        "action": "mean",
+        "count": "1",
+        "round": "",
+        "mult": "single",
+        "reduce": false,
+        "x": 640,
+        "y": 260,
+        "wires": [
+            [
+                "64ad2c73619ebb47"
+            ]
+        ]
+    },
+    {
+        "id": "64ad2c73619ebb47",
+        "type": "change",
+        "z": "21f57af6950b45a8",
+        "name": "Format",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fields.settingPWM",
+                "pt": "msg",
+                "to": "payload",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "tags.timestamp",
+                "pt": "msg",
+                "to": ".",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$append(fields,tags)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 820,
+        "y": 260,
+        "wires": [
+            [
+                "7f32cfb617a7871e"
+            ]
+        ]
+    },
+    {
+        "id": "7f32cfb617a7871e",
+        "type": "influxdb out",
+        "z": "21f57af6950b45a8",
+        "influxdb": "829f0bc27db9485b",
+        "name": "Local",
+        "measurement": "LesTestsDeLeo/settingPWM",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "Corem",
+        "bucket": "TEST",
+        "x": 990,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "b51acccce51bd145",
+        "type": "change",
+        "z": "21f57af6950b45a8",
+        "name": "Format",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fields.direction",
+                "pt": "msg",
+                "to": "payload",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "tags.timestamp",
+                "pt": "msg",
+                "to": ".",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$append(fields,tags)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 640,
+        "y": 180,
+        "wires": [
+            [
+                "ed46d572c551a592"
+            ]
+        ]
+    },
+    {
+        "id": "ed46d572c551a592",
+        "type": "influxdb out",
+        "z": "21f57af6950b45a8",
+        "influxdb": "829f0bc27db9485b",
+        "name": "Local",
+        "measurement": "LesTestsDeLeo/direction",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "Corem",
+        "bucket": "TEST",
+        "x": 810,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "3d110a0a896cf6f3",
+        "type": "change",
+        "z": "21f57af6950b45a8",
+        "name": "Format",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fields.wasOnline",
+                "pt": "msg",
+                "to": "payload",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "tags.timestamp",
+                "pt": "msg",
+                "to": ".",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$append(fields,tags)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 640,
+        "y": 1000,
+        "wires": [
+            [
+                "d513d30d38322f99"
+            ]
+        ]
+    },
+    {
+        "id": "d513d30d38322f99",
+        "type": "influxdb out",
+        "z": "21f57af6950b45a8",
+        "influxdb": "829f0bc27db9485b",
+        "name": "Local",
+        "measurement": "LesTestsDeLeo/wasOnline",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "Corem",
+        "bucket": "TEST",
+        "x": 810,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "18cf01464ea74212",
+        "type": "comment",
+        "z": "21f57af6950b45a8",
+        "name": "",
+        "info": "msg.payload = {\n    min_pwm: context.get(\"min_pwm\") ?? 0,\n    max_pwm: context.get(\"max_pwm\") ?? 255,\n    speed: context.get(\"speed\") ?? 0,\n    direction: context.get(\"direction\") ?? \"stop\",\n    heartbeat_ms: context.get(\"heartbeat_ms\") ?? 500,\n    ramp_enabled: context.get(\"ramp_enabled\") ?? \"yes\",\n    ramp_delay: context.get(\"ramp_delay\") ?? 1\n};\n\nreturn msg;",
+        "x": 1120,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "bf9fc52bf1d9cd13",
+        "type": "ui_group",
+        "name": "Motor Commands",
+        "tab": "2018ea10da63d619",
+        "order": 1,
+        "disp": true,
+        "width": 6
+    },
+    {
+        "id": "0d71e1a08c9b042f",
+        "type": "ui_group",
+        "name": "Diagnostics",
+        "tab": "2018ea10da63d619",
+        "order": 3,
+        "disp": true,
+        "width": 6
+    },
+    {
+        "id": "ec675b43c6b4699f",
+        "type": "mqtt-broker",
+        "name": "Local",
+        "broker": "10.10.206.18",
+        "port": "1883",
+        "tls": "",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "1ececaaa9908e5d3",
+        "type": "ui_group",
+        "name": "Telemetry",
+        "tab": "2018ea10da63d619",
+        "order": 2,
+        "disp": true,
+        "width": 6
+    },
+    {
+        "id": "829f0bc27db9485b",
+        "type": "influxdb",
+        "hostname": "10.10.206.18",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "Local18",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://10.10.206.18:8086",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "2018ea10da63d619",
+        "type": "ui_tab",
+        "name": "Motor Control",
+        "icon": "dashboard",
+        "order": 1
+    }
+]
